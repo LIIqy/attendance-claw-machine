@@ -543,7 +543,7 @@ function tone(freq,dur,type,vol,slideTo,delay){
 }
 function sfxTick(f){if(!state.sound)return;var ac=audio();if(!ac)return;if(ac.currentTime-lastTick<.035)return;lastTick=ac.currentTime;tone(f||880,.075,'triangle',.055,(f||880)*.75);}
 function sfxClaw(){tone(280,.16,'square',.035,110);}
-function sfxShake(){if(!state.sound)return;for(var i=0;i<11;i++)tone(175+(i%2)*85,.09,'triangle',.05,95,i*.105);}
+function sfxShake(){if(!state.sound)return;for(var i=0;i<6;i++)tone(175+(i%2)*85,.12,'triangle',.05,95,i*.19);}
 function sfxLand(){if(!state.sound)return;[523,659,784,1046].forEach(function(f,i){tone(f,.3,'sine',.09,null,i*.085);});}
 /* 拧开：吱呀转动 + 加速滴答紧张感 + 「啵」一声弹开 */
 function sfxCrack(){
@@ -712,7 +712,7 @@ function clawStart(){
   clawLastBeat=-1;clawRunning=true;clawPhase='shake';
   setProgress(1);
   $('tip').textContent='🌀 20 颗球翻滚打乱中…（100%中奖，必有一颗掉进出球口）';
-  sfxShake();updateUI();
+  try{sfxShake();}catch(e){}updateUI();
 }
 function clawBeginMove(){
   var cands=clawBalls.filter(function(o){return o.status==='pit'&&o.slot===winSlot;});
@@ -938,13 +938,13 @@ function clawDraw(ts){
   if(clawBall&&clawBall.status==='held')clawDrawBall(g,clawX,clawY+56,clawBall.c,0);
   if(clawBall&&clawBall.status==='dropping')clawDrawBall(g,clawBall.x,clawBall.y,clawBall.c,0);
 }
-var clawDirty=true;
+var clawDirty=true,clawRaf=0;
+function clawWake(){if(!clawRaf)clawRaf=requestAnimationFrame(clawLoop);}
 function clawLoop(ts){
+  clawRaf=0;
   var dt=clawLastTs?Math.min(40,ts-clawLastTs):16;clawLastTs=ts;
-  if(clawRunning){clawStep(dt);clawDraw(ts);}
-  else if(clawDirty){clawDirty=false;clawDraw(ts);}
-  else if(waitingTake){clawDraw(ts);}
-  requestAnimationFrame(clawLoop);
+  if(clawRunning){clawStep(dt);clawDraw(ts);clawWake();}
+  else if(clawDirty||waitingTake){clawDirty=false;clawDraw(ts);if(waitingTake)clawWake();}
 }
 /* 横屏按实际视口高度动态限定画布高度，确保一屏完整显示 */
 function fitLandscape(){
@@ -955,12 +955,12 @@ function fitLandscape(){
   var extra=(cab?cab.offsetHeight-(stage?stage.offsetHeight:0):150)+$('tip').offsetHeight+$('odds').offsetHeight+12;
   var maxH=Math.max(150,row3H-extra);
   root.style.setProperty('--clawMaxH',maxH+'px');
-  clawDirty=true;
+  clawDirty=true;clawWake();
 }
 window.addEventListener('resize',fitLandscape);
 window.addEventListener('orientationchange',function(){setTimeout(fitLandscape,150);});
 function updateUI(){
-  clawDirty=true;
+  clawDirty=true;clawWake();
   $('takeBtn').classList.toggle('hidden',!waitingTake);
   $('grabBtn').classList.toggle('hidden',!!waitingTake);
   $('grabBtn').disabled=!!(clawRunning||opened||!activeSlots().length);
@@ -1264,6 +1264,10 @@ document.addEventListener('click',function(e){if(!e.target.closest('#nameBox'))h
 loadState();
 $('soundBtn').textContent=state.sound?'🔊 音效开':'🔇 音效关';
 renderPrizeGrid();renderOdds();clawInitBalls();updateUI();setProgress(0);fitLandscape();
+/* 预热音频上下文（加载后空闲时创建，首次点击只做 resume），避免第一次抓球卡顿 */
+setTimeout(function(){try{audio();}catch(e){}},300);
+document.addEventListener('pointerdown',function(){try{audio();}catch(e){}},{passive:true});
+document.addEventListener('touchstart',function(){try{audio();}catch(e){}},{passive:true});
 requestAnimationFrame(clawLoop);
 </script>
 </body>
