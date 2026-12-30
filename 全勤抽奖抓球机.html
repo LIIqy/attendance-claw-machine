@@ -188,6 +188,8 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
 .hist-act{border:1px solid #d8b98a;background:#fff8e8;color:#8a4c00;border-radius:999px;
   font-size:11px;font-weight:800;padding:4px 10px;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:30px}
 .hist-act.done{background:#d8ffe9;border-color:#6ee7b7;color:#0b6e46}
+.hist-act.del{background:#ffe7e7;border-color:#ffbdbd;color:#b52e2e;padding:4px 8px;min-height:30px}
+.hist-btns{display:flex;gap:4px;flex-shrink:0}
 .small-btn{border:1px solid #e0bd85;background:#fff7e6;color:#8a4c00;border-radius:7px;
   font-size:11px;font-weight:800;padding:5px 7px;cursor:pointer;font-family:inherit}
 .small-btn:hover{background:#ffe9be}
@@ -1048,7 +1050,8 @@ function showHistory(){
   $('histSum').textContent='今日已抽 '+todayArr.length+' 人次 · 已领取 '+claimed+' 人次（全部记录 '+h.length+' 条）';
   $('histList').innerHTML=h.length?h.map(function(x,i){
     return '<div class="hist-item"><span>'+escHtml(x.t)+'</span><span>'+escHtml(x.who)+' · <b>'+escHtml(x.num)+'号</b> '+escHtml(x.prize)+'</span>'+
-      '<button type="button" class="hist-act'+(x.claimed?' done':'')+'" data-h="'+i+'">'+(x.claimed?'✓ 已领取':'标记已领')+'</button></div>';
+      '<div class="hist-btns"><button type="button" class="hist-act'+(x.claimed?' done':'')+'" data-h="'+i+'">'+(x.claimed?'✓ 已领取':'标记已领')+'</button>'+
+      '<button type="button" class="hist-act del" data-d="'+i+'" aria-label="删除这条记录">删除</button></div></div>';
   }).join(''):'<div style="padding:18px;text-align:center;color:#8b612f">暂无中奖记录</div>';
   $('historyModal').classList.remove('hidden');
 }
@@ -1111,6 +1114,12 @@ $('historyX').onclick=$('histClose').onclick=function(){$('historyModal').classL
 $('historyModal').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden');});
 $('histClear').onclick=function(){if(confirm('确定清空全部中奖记录吗？')){state.history=[];saveState();showHistory();toast('🧹 记录已清空');}};
 $('histList').onclick=function(e){
+  var d=e.target.closest('.hist-del,[data-d]');
+  if(d){
+    var di=Number(d.getAttribute('data-d')),dx=state.history[di];if(!dx)return;
+    if(!confirm('确定删除「'+dx.who+' · '+dx.num+'号 '+dx.prize+'」这条中奖记录吗？'))return;
+    state.history.splice(di,1);saveState();showHistory();toast('🗑 已删除该条记录');return;
+  }
   var b=e.target.closest('.hist-act');if(!b)return;
   var i=Number(b.getAttribute('data-h')),x=state.history[i];if(!x)return;
   x.claimed=!x.claimed;saveState();showHistory();
