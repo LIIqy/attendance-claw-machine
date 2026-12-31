@@ -49,6 +49,22 @@ h1{font-size:28px;font-size:clamp(22px,5vw,32px);margin:0;letter-spacing:1px;
   transition:.15s}
 .mini:hover{background:#ffffff42;transform:translateY(-1px)}
 .mini.solid{background:linear-gradient(180deg,#fff2b0,#ffb545 55%,#e97c1d);color:#592600;border-color:#fff3c4}
+.vol-ctrl{display:flex;align-items:center;gap:5px;background:#ffffff20;border:1.5px solid #fff3c4aa;border-radius:999px;padding:4px 10px}
+.vol-ctrl input[type=range]{-webkit-appearance:none;appearance:none;width:60px;height:5px;border-radius:99px;
+  background:linear-gradient(90deg,#ffe08a,#ff9d3d);outline:none;cursor:pointer}
+.vol-ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;
+  border-radius:50%;background:#fff7da;border:2px solid #e97c1d;box-shadow:0 1px 4px #0004;cursor:pointer}
+.vol-ctrl input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff7da;border:2px solid #e97c1d;cursor:pointer}
+.vol-ctrl span{font-size:11px;font-weight:800;color:#fff3c4;min-width:24px;text-align:right}
+.admin-sound{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff3df;border:1.5px dashed #e6bd7a;
+  border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:13px;color:#7a4b00;font-weight:700}
+.admin-sound input[type=range]{width:130px;vertical-align:middle}
+.a2hs-steps{text-align:left;background:#fff4de;border-radius:14px;padding:12px 16px;margin:12px 0;font-size:14px;
+  line-height:1.8;color:#6e3f12}
+.a2hs-steps b{color:#b43a00}
+.a2hs-steps .step{display:flex;gap:8px;align-items:flex-start;margin:5px 0}
+.a2hs-steps .n{display:inline-flex;width:22px;height:22px;flex:0 0 22px;border-radius:50%;
+  background:#ff7a45;color:#fff;font-size:12px;font-weight:900;align-items:center;justify-content:center}
 /* ===== 抓球机机台（取自参考文件抓球机模块） ===== */
 .claw-view{margin:0 auto}
 .claw-cab{position:relative;padding:10px 10px 12px;border-radius:26px;
@@ -224,6 +240,8 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
 @media (pointer:coarse){
   .mini,.btn,.claw-btn,.small-btn{min-height:44px}
   .topbar input[type=text]{min-height:44px}
+  .vol-ctrl input[type=range]{width:84px;height:8px}
+  .vol-ctrl input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
   .name-item{min-height:40px;display:flex;align-items:center}
   .close-x{width:42px;height:42px;font-size:26px}
   .dialog{max-width:560px;max-width:min(560px,94vw);padding:26px 24px 22px}
@@ -314,7 +332,9 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
   </div>
   <button class="mini solid" id="historyBtn" type="button">📋 中奖记录</button>
   <button class="mini" id="adminBtn" type="button">⚙️ 老师后台</button>
-  <button class="mini" id="soundBtn" type="button">🔊 音效开</button>
+  <button class="mini" id="soundBtn" type="button" title="点击静音 / 开启（快捷键 M）">🔊 音效开</button>
+  <div class="vol-ctrl" title="音量（快捷键 [ / ] 调节）"><input type="range" id="volRange" min="0" max="100" step="10" value="60" aria-label="音量"><span id="volTxt">60%</span></div>
+  <button class="mini" id="fullBtn" type="button" title="全屏显示 / 添加到主屏幕">⛶ 全屏</button>
 </div>
 
 <div class="claw-view">
@@ -369,6 +389,12 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
       <h2>⚙️ 老师后台 · 号码与奖品设置</h2>
       <p>修改「显示号码」「奖品名称」「图片」后点 <b>保存设置</b>；某个奖品发完时，只需取消勾选「可抽」，球池仍保持 20 颗球，其余号码平均分配 100% 中奖概率。</p>
       <div class="admin-live" id="adminLive"></div>
+      <div class="admin-sound">🔊 音效默认设置：
+        <label><input type="checkbox" id="aDefSound" checked> 开启音效</label>
+        <label>音量 <input type="range" id="aVol" min="0" max="100" step="10" value="60"><b id="aVolTxt">60%</b></label>
+        <button class="small-btn" id="aTestSound" type="button">▶ 试听</button>
+        <span style="font-weight:500;font-size:11.5px;color:#9a6b3e">快捷键：M 静音、[ / ] 调音量</span>
+      </div>
       <div id="adminRows"></div>
       <div class="admin-tools">
         <button class="btn green" id="adminSave" type="button">💾 保存设置</button>
@@ -394,6 +420,36 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
     <div class="admin-tools">
       <button class="btn ghost" id="histClear" type="button">🧹 清空记录</button>
       <button class="btn" id="histClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 同日重复抽奖提醒 -->
+<div class="overlay hidden" id="dupModal">
+  <div class="dialog">
+    <button class="close-x" id="dupX" aria-label="关闭">×</button>
+    <h2>⚠️ 今天已经抽过啦</h2>
+    <p id="dupDesc"></p>
+    <div class="actions">
+      <button class="btn ghost" id="dupCancel" type="button">🙅 取消 / 换人</button>
+      <button class="btn" id="dupAllow" type="button">✅ 仍然允许再抽</button>
+    </div>
+  </div>
+</div>
+
+<!-- 添加到主屏幕 / 全屏引导（首次访问提示一次） -->
+<div class="overlay hidden" id="a2hsModal">
+  <div class="dialog">
+    <button class="close-x" id="a2hsX" aria-label="关闭">×</button>
+    <h2>📱 这样打开更像一台抓球机</h2>
+    <p>把本页加到 iPad 主屏幕，以后从桌面图标进入，浏览器地址栏会自动隐藏，画面更完整、孩子更好操作。</p>
+    <div class="a2hs-steps">
+      <div class="step"><span class="n">1</span><span>用 <b>Safari</b> 打开本页，点底部/右上角的 <b>分享</b> 按钮（方框带向上箭头）</span></div>
+      <div class="step"><span class="n">2</span><span>选择 <b>「添加到主屏幕」</b> → 确认添加</span></div>
+      <div class="step"><span class="n">3</span><span>回到桌面点新图标打开，并 <b>横屏</b> 使用；也可点顶部的 <b>⛶ 全屏</b> 按钮</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn green" id="a2hsOk" type="button">知道了，开始抽奖</button>
     </div>
   </div>
 </div>
@@ -436,7 +492,7 @@ var DEFAULT_SLOTS=[
   {num:10,name:'树脂小羊盲盒',imgs:['sheep'],stock:-1,enabled:true,color:'#ff6fa8'}
 ];
 var STORE_KEY='front_attendance_claw_v1';
-var state={slots:JSON.parse(JSON.stringify(DEFAULT_SLOTS)),history:[],pwd:'1234',pwdChanged:false,sound:true,customImages:{}};
+var state={slots:JSON.parse(JSON.stringify(DEFAULT_SLOTS)),history:[],pwd:'1234',pwdChanged:false,sound:true,vol:60,customImages:{}};
 function sanitizeState(o){
   if(!o||typeof o!=='object')return;
   if(Array.isArray(o.slots)&&o.slots.length===10){
@@ -461,13 +517,15 @@ function sanitizeState(o){
         who:String(x.who||'未填写').slice(0,40),
         num:String(x.num||'').slice(0,6),
         prize:String(x.prize||'').slice(0,80),
-        claimed:!!x.claimed
+        claimed:!!x.claimed,
+        d:typeof x.d==='string'?x.d.slice(0,10):''
       };
     }).filter(Boolean);
   }
   if(o.pwd)state.pwd=String(o.pwd).slice(0,32);
   if(typeof o.pwdChanged==='boolean')state.pwdChanged=o.pwdChanged;
   if(typeof o.sound==='boolean')state.sound=o.sound;
+  if(typeof o.vol==='number'&&isFinite(o.vol))state.vol=Math.max(0,Math.min(100,Math.round(o.vol/10)*10));
   if(o.customImages&&typeof o.customImages==='object'){
     state.customImages={};
     Object.keys(o.customImages).forEach(function(k){
@@ -532,14 +590,26 @@ function audio(){
   }catch(e){return null;}
 }
 function tone(freq,dur,type,vol,slideTo,delay){
-  if(!state.sound)return;
+  if(!state.sound||state.vol<=0)return;
   var ac=audio();if(!ac)return;
   var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();
+  var gain=(vol||.06)*((state.vol==null?60:state.vol)/60);
   o.type=type||'triangle';o.frequency.setValueAtTime(freq,t);
   if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.06,t+.008);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.008);
   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.015);
+}
+function soundOn(){return !!state.sound&&state.vol>0;}
+function setVol(v){
+  state.vol=Math.max(0,Math.min(100,Math.round(v/10)*10));saveState();applySoundUI();
+  if(state.vol>0&&!state.sound){state.sound=true;saveState();applySoundUI();}
+}
+function applySoundUI(){
+  var on=soundOn();
+  $('soundBtn').textContent=on?'🔊 音效开':'🔇 音效关';
+  $('volRange').value=state.vol;$('volTxt').textContent=state.vol+'%';
+  $('aDefSound').checked=!!state.sound;$('aVol').value=state.vol;$('aVolTxt').textContent=state.vol+'%';
 }
 function sfxTick(f){if(!state.sound)return;var ac=audio();if(!ac)return;if(ac.currentTime-lastTick<.035)return;lastTick=ac.currentTime;tone(f||880,.075,'triangle',.055,(f||880)*.75);}
 function sfxClaw(){tone(280,.16,'square',.035,110);}
@@ -701,10 +771,34 @@ function setProgress(step){
     n.classList.toggle('now',step===k);
   });
 }
+function todayKey(){
+  var d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function entryDay(x){
+  if(x&&x.d)return x.d;
+  if(x&&x.t)return String(x.t).slice(0,10).replace(/\//g,'-');
+  return '';
+}
+function todayDraws(who){
+  var day=todayKey();
+  return state.history.filter(function(x){return x&&entryDay(x)===day&&x.who===who;});
+}
+var allowRepeat=false;
 function clawStart(){
-  if(clawRunning||opened||!activeSlots().length)return;
+  if(clawRunning||opened||!activeSlots().length||!$('dupModal').classList.contains('hidden'))return;
   if(waitingTake){clawTake();return;}
   player=($('playerName').value||'').trim();
+  if(player&&!allowRepeat){
+    var prev=todayDraws(player);
+    if(prev.length){
+      var last=prev[prev.length-1];
+      $('dupDesc').innerHTML='<b>'+escHtml(player)+'</b> 今天已经抽过 <b>'+prev.length+'</b> 次，最近一次是 <b>'+escHtml(last.num)+'号 '+escHtml(last.prize)+'</b>（'+escHtml((last.t||'').slice(11,16))+'）。要换人，还是让这位学员再抽一次？';
+      $('dupModal').classList.remove('hidden');
+      return;
+    }
+  }
+  allowRepeat=false;
   var act=ensureActive(),pickIdx=Math.floor(Math.random()*act.length);
   winSlot=act[pickIdx];
   winIndex=state.slots.indexOf(winSlot);
@@ -817,7 +911,7 @@ function grantPrize(isTest){
         toast('📣 '+numText(s)+' 号「'+s.name+'」已发完，后续由其他号码自动补充');
       }
     }
-    state.history.unshift({t:new Date().toLocaleString('zh-CN',{hour12:false}),who:player||'未填写',num:numText(s),prize:winLabel,claimed:false});
+    state.history.unshift({t:new Date().toLocaleString('zh-CN',{hour12:false}),d:todayKey(),who:player||'未填写',num:numText(s),prize:winLabel,claimed:false});
     if(state.history.length>300)state.history.length=300;
     try{saveState();}catch(e){}
     try{confetti();}catch(e){}
@@ -852,7 +946,7 @@ function clawClose(){
     $('tip').textContent='🎉 球还在出球口！点「取出小球并拧开」揭晓编号与奖品～';
     updateUI();return;
   }
-  winSlot=null;waitingTake=false;opened=false;clawBall=null;setProgress(0);
+  winSlot=null;waitingTake=false;opened=false;clawBall=null;allowRepeat=false;setProgress(0);
   clawInitBalls();
   $('tip').textContent='点「抓一次」→ 爪子抓球掉进出球口 → 点「取出小球并拧开」揭晓编号与奖品！';
   updateUI();
@@ -1072,7 +1166,8 @@ function showHistory(){
   $('historyModal').classList.remove('hidden');
 }
 function drawBusy(){
-  return !!(clawRunning||waitingTake||opened||!$('ballModal').classList.contains('hidden'));
+  return !!(clawRunning||waitingTake||opened||!$('ballModal').classList.contains('hidden')||
+    !$('dupModal').classList.contains('hidden')||!$('a2hsModal').classList.contains('hidden'));
 }
 function importBackup(){
   if(drawBusy()){toast('⚠️ 请等本轮抓球/领奖结束后再导入备份');return;}
@@ -1118,9 +1213,25 @@ $('ballReveal').onclick=function(e){
 $('ballX').onclick=clawClose;
 $('ballModal').addEventListener('click',function(e){if(e.target===this&&!opened)clawClose();});
 $('soundBtn').onclick=function(){
-  state.sound=!state.sound;saveState();
-  $('soundBtn').textContent=state.sound?'🔊 音效开':'🔇 音效关';
+  if(soundOn()){state.sound=false;toast('🔇 已静音（快捷键 M 可切换）');}
+  else{state.sound=true;if(state.vol<=0)state.vol=60;toast('🔊 音效已开启');}
+  saveState();applySoundUI();
 };
+$('volRange').oninput=function(){setVol(Number(this.value));};
+$('volRange').onchange=function(){if(state.vol>0)sfxTick(880);};
+$('aDefSound').onchange=function(){state.sound=this.checked;saveState();applySoundUI();};
+$('aVol').oninput=function(){setVol(Number(this.value));};
+$('aTestSound').onclick=function(){if(!soundOn()){state.sound=true;if(state.vol<=0)state.vol=60;saveState();applySoundUI();}sfxReveal();};
+/* 快捷键：M 静音切换，[ / ] 音量 -10 / +10 */
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var el=e.target||{},tag=(el.tagName||'').toUpperCase();
+  if(tag==='TEXTAREA'||tag==='SELECT')return;
+  if(tag==='INPUT'&&el.type!=='range'&&el.type!=='checkbox')return;
+  if(e.key==='m'||e.key==='M'){$('soundBtn').click();}
+  else if(e.key==='['){setVol(state.vol-10);toast('🔉 音量 '+state.vol+'%');}
+  else if(e.key===']'){setVol(state.vol+10);toast('🔊 音量 '+state.vol+'%');}
+});
 $('togglePrizes').onclick=function(){
   var g=$('prizeGrid'),h=g.classList.toggle('hidden');
   $('togglePrizes').textContent=h?'展开':'收起';
@@ -1182,9 +1293,46 @@ $('adminPwdBtn').onclick=function(){
   if(String(nw).length<4){toast('⚠️ 密码至少 4 位');return;}
   state.pwd=String(nw);state.pwdChanged=true;saveState();toast('🔑 后台密码已修改');
 };
+/* ===== 同日重复抽奖提醒 ===== */
+function closeDup(){$('dupModal').classList.add('hidden');}
+$('dupX').onclick=closeDup;
+$('dupCancel').onclick=function(){closeDup();$('playerName').focus();};
+$('dupAllow').onclick=function(){closeDup();allowRepeat=true;clawStart();};
+$('dupModal').addEventListener('click',function(e){if(e.target===this)closeDup();});
+
+/* ===== 全屏 / 添加到主屏幕引导 ===== */
+function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function toggleFull(){
+  var d=document.documentElement;
+  if(isFull()){
+    if(document.exitFullscreen)document.exitFullscreen();
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+    return;
+  }
+  var req=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;
+  if(req){
+    try{var p=req.call(d);if(p&&p.catch)p.catch(function(){showA2HS();});}catch(e){showA2HS();}
+  }else{showA2HS();}
+}
+function syncFullBtn(){$('fullBtn').textContent=isFull()?'⛶ 退出全屏':'⛶ 全屏';}
+document.addEventListener('fullscreenchange',syncFullBtn);
+document.addEventListener('webkitfullscreenchange',syncFullBtn);
+$('fullBtn').onclick=toggleFull;
+var A2HS_KEY='front_attendance_claw_a2hs_v1';
+function showA2HS(){
+  $('a2hsModal').classList.remove('hidden');
+  try{localStorage.setItem(A2HS_KEY,'1');}catch(e){}
+}
+function closeA2HS(){$('a2hsModal').classList.add('hidden');}
+$('a2hsX').onclick=closeA2HS;
+$('a2hsOk').onclick=closeA2HS;
+$('a2hsModal').addEventListener('click',function(e){if(e.target===this)closeA2HS();});
+
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
   if(!$('ballModal').classList.contains('hidden'))clawClose();
+  $('dupModal').classList.add('hidden');
+  $('a2hsModal').classList.add('hidden');
   $('adminModal').classList.add('hidden');
   $('historyModal').classList.add('hidden');
 });
@@ -1222,7 +1370,7 @@ function renderNameList(){
   $('nameList').classList.remove('hidden');
 }
 function hideNameList(){$('nameList').classList.add('hidden');nameIdx=-1;}
-function pickName(n){$('playerName').value=n;$('nameBox').classList.add('has-val');hideNameList();}
+function pickName(n){$('playerName').value=n;allowRepeat=false;$('nameBox').classList.add('has-val');hideNameList();}
 function moveNameSel(d){
   var items=$('nameList').querySelectorAll('.name-item[data-name]');if(!items.length)return;
   nameIdx=(nameIdx+d+items.length)%items.length;
@@ -1236,6 +1384,7 @@ $('playerName').addEventListener('compositionend',function(){
 });
 $('playerName').addEventListener('input',function(){
   if(nameComposing)return;
+  allowRepeat=false;
   $('nameBox').classList.toggle('has-val',!!this.value);renderNameList();
 });
 $('playerName').addEventListener('focus',renderNameList);
@@ -1256,19 +1405,26 @@ $('nameList').addEventListener('touchstart',function(e){
   pickName(it.getAttribute('data-name'));
 },{passive:true});
 $('nameClear').onclick=function(){
-  $('playerName').value='';$('nameBox').classList.remove('has-val');renderNameList();$('playerName').focus();
+  $('playerName').value='';allowRepeat=false;$('nameBox').classList.remove('has-val');renderNameList();$('playerName').focus();
 };
 document.addEventListener('click',function(e){if(!e.target.closest('#nameBox'))hideNameList();});
 
 /* ===== 初始化 ===== */
 loadState();
-$('soundBtn').textContent=state.sound?'🔊 音效开':'🔇 音效关';
+applySoundUI();
 renderPrizeGrid();renderOdds();clawInitBalls();updateUI();setProgress(0);fitLandscape();
 /* 预热音频上下文（加载后空闲时创建，首次点击只做 resume），避免第一次抓球卡顿 */
 setTimeout(function(){try{audio();}catch(e){}},300);
 document.addEventListener('pointerdown',function(){try{audio();}catch(e){}},{passive:true});
 document.addEventListener('touchstart',function(){try{audio();}catch(e){}},{passive:true});
-requestAnimationFrame(clawLoop);
+/* 触屏设备首次访问提示「添加到主屏幕」（仅一次） */
+setTimeout(function(){
+  var touch=navigator.maxTouchPoints>0&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+  if(!touch)return;
+  try{if(localStorage.getItem(A2HS_KEY))return;}catch(e){}
+  showA2HS();
+},1200);
+clawWake();
 </script>
 </body>
 </html>
