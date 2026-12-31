@@ -301,6 +301,9 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
   .pcard .pname{font-size:10px}
   .pcard .pstock{font-size:9px;margin-top:1px}
   .claw-stage{display:flex;align-items:center;justify-content:center}
+  .player-tag{left:1%;top:26%;width:16%;min-height:29%;padding:6px 4px;border-radius:12px}
+  .player-tag .pt-cap{font-size:9px}
+  .player-tag .pt-name{font-size:16px;font-size:clamp(12px,1.5vw,19px)}
   .claw-canvas-wrap{max-height:var(--clawMaxH,calc(100vh - 290px))}
   #clawCanvas{max-width:100%;max-height:var(--clawMaxH,calc(100vh - 290px));width:auto;height:auto;margin:0 auto;display:block}
   .claw-cab{padding:7px 8px 9px;border-radius:20px}
@@ -363,9 +366,9 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
 <div class="claw-view">
   <div class="claw-cab">
     <div class="claw-marquee"><span class="bulb"></span> 全勤之星 · 抓球机 <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span></div>
-    <div class="claw-stage"><div class="claw-canvas-wrap"><canvas id="clawCanvas" width="720" height="560"></canvas>
+    <div class="claw-stage"><div class="claw-canvas-wrap"><canvas id="clawCanvas" width="720" height="560"></canvas></div>
       <div class="player-tag hidden" id="playerTag"><div class="pt-cap">🌟 本次抽奖</div><div class="pt-name" id="playerTagName"></div></div>
-    </div></div>
+    </div>
     <div class="claw-bar">
       <button class="claw-btn" id="grabBtn" type="button">🧸 抓一次</button>
       <button class="claw-btn take hidden" id="takeBtn" type="button">🥎 取出小球并拧开</button>
