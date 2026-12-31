@@ -17,9 +17,18 @@ html,body{margin:0;padding:0;min-height:100%}
 body{
   font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;color:#fff;
   background:linear-gradient(160deg,#c61f2b 0%,#e5452e 52%,#f58534 100%);
-  padding:16px 12px 48px;
+  padding:40px 12px 48px;
 }
-.wrap{max-width:760px;margin:0 auto}
+/* 顶部中奖公告弹幕：最底层，位于内容上方独立通道，不遮挡任何操作 */
+#danmuBar{position:fixed;top:0;left:0;right:0;height:26px;z-index:0;overflow:hidden;pointer-events:none;
+  background:linear-gradient(90deg,#8f121c,#c22b25 50%,#8f121c);border-bottom:1px solid #ffd77a66}
+#danmuTrack{display:inline-block;white-space:nowrap;will-change:transform;
+  animation:danmuScroll 32s linear infinite}
+#danmuTrack .danmu-seg{display:inline-block;white-space:nowrap;padding-right:26px}
+#danmuTrack b{font-size:12px;font-weight:800;color:#fff2c4;letter-spacing:.4px}
+#danmuTrack i{font-style:normal;color:#ffc45a;margin:0 14px;font-size:11px}
+@keyframes danmuScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.wrap{max-width:760px;margin:0 auto;position:relative;z-index:1}
 header{text-align:center;margin-bottom:12px;position:relative}
 h1{font-size:28px;font-size:clamp(22px,5vw,32px);margin:0;letter-spacing:1px;
   background:linear-gradient(180deg,#fff8dc,#ffd77a 55%,#f5a93c);
@@ -82,6 +91,18 @@ h1{font-size:28px;font-size:clamp(22px,5vw,32px);margin:0;letter-spacing:1px;
 .claw-marquee .bulb:nth-child(4){animation-delay:.6s}
 @keyframes clawBlink{from{opacity:.4;box-shadow:0 0 3px #fff6a8}to{opacity:1;box-shadow:0 0 11px #fff6a8}}
 .claw-stage{position:relative;border-radius:16px;background:#3b1410;border:2px solid #ffd77aaa;padding:6px;overflow:hidden}
+.claw-canvas-wrap{position:relative;display:inline-block;line-height:0;max-width:100%}
+.player-tag{position:absolute;left:3.5%;top:26%;width:22%;min-height:29%;z-index:5;pointer-events:none;
+  line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:8px 5px;border-radius:16px;border:2px solid #ffe29a;
+  background:linear-gradient(160deg,#fff8da,#ffd06b 58%,#f29a3d);color:#7a2d0e;
+  box-shadow:0 6px 18px #0006,inset 0 2px 0 #fffdf0}
+.player-tag.hidden{display:none}
+.player-tag.pop{animation:tagPop .36s cubic-bezier(.2,1.35,.4,1)}
+@keyframes tagPop{from{transform:scale(.65);opacity:0}to{transform:scale(1);opacity:1}}
+.pt-cap{font-size:10px;font-weight:800;color:#a34a12;letter-spacing:.5px;white-space:nowrap}
+.pt-name{font-size:17px;font-size:clamp(13px,2.1vw,22px);font-weight:900;color:#6b1f05;margin-top:3px;
+  word-break:break-all;text-shadow:0 1px 0 #fff8da}
 .claw-stage::after{content:'';position:absolute;top:6px;left:6px;right:6px;bottom:6px;border-radius:11px;pointer-events:none;
   background:linear-gradient(115deg,transparent 24%,#ffffff1c 36%,#ffffff0a 44%,transparent 52%),
     linear-gradient(180deg,#ffffff10,transparent 22%);}
@@ -257,7 +278,7 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
 }
 @media (min-width:860px) and (orientation:landscape){
   html,body{height:100%;overflow:hidden}
-  body{padding:6px 12px;display:flex;flex-direction:column}
+  body{padding:30px 12px 6px;display:flex;flex-direction:column}
   .wrap{width:100%;max-width:1480px;height:100%;display:grid;
     grid-template-columns:minmax(0,1.45fr) minmax(290px,.95fr);
     grid-template-rows:auto auto minmax(0,1fr);grid-gap:6px 12px;gap:6px 12px;align-items:stretch}
@@ -280,7 +301,8 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
   .pcard .pname{font-size:10px}
   .pcard .pstock{font-size:9px;margin-top:1px}
   .claw-stage{display:flex;align-items:center;justify-content:center}
-  #clawCanvas{max-width:100%;max-height:var(--clawMaxH,calc(100vh - 290px));width:auto;height:auto;margin:0 auto}
+  .claw-canvas-wrap{max-height:var(--clawMaxH,calc(100vh - 290px))}
+  #clawCanvas{max-width:100%;max-height:var(--clawMaxH,calc(100vh - 290px));width:auto;height:auto;margin:0 auto;display:block}
   .claw-cab{padding:7px 8px 9px;border-radius:20px}
   .claw-marquee{margin:0 2px 6px;padding:5px 10px;font-size:12px}
   .claw-bar{margin-top:7px;gap:10px}
@@ -318,6 +340,7 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
 </style>
 </head>
 <body>
+<div id="danmuBar" aria-hidden="true"><div id="danmuTrack"></div></div>
 <div class="wrap">
 <header>
   <h1>🎉 月全勤抽奖 · 抓球机</h1>
@@ -340,7 +363,9 @@ to{box-shadow:0 5px 0 #0c7158,0 8px 30px #4ce0b8aa,inset 0 2px 0 #fff;filter:bri
 <div class="claw-view">
   <div class="claw-cab">
     <div class="claw-marquee"><span class="bulb"></span> 全勤之星 · 抓球机 <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span></div>
-    <div class="claw-stage"><canvas id="clawCanvas" width="720" height="560"></canvas></div>
+    <div class="claw-stage"><div class="claw-canvas-wrap"><canvas id="clawCanvas" width="720" height="560"></canvas>
+      <div class="player-tag hidden" id="playerTag"><div class="pt-cap">🌟 本次抽奖</div><div class="pt-name" id="playerTagName"></div></div>
+    </div></div>
     <div class="claw-bar">
       <button class="claw-btn" id="grabBtn" type="button">🧸 抓一次</button>
       <button class="claw-btn take hidden" id="takeBtn" type="button">🥎 取出小球并拧开</button>
@@ -548,6 +573,22 @@ function saveState(){
 }
 function $(id){return document.getElementById(id);}
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('on');},2600);}
+/* 选中学生后，在机台左侧箭头位置显示姓名标签 */
+function updatePlayerTag(){
+  var n=($('playerName').value||'').trim();
+  $('playerTagName').textContent=n;
+  $('playerTag').classList.toggle('hidden',!n);
+  if(n){$('playerTag').classList.remove('pop');void $('playerTag').offsetWidth;$('playerTag').classList.add('pop');}
+}
+/* 顶部弹幕公告：中奖信息循环滚动，最底层不遮挡内容 */
+function renderDanmu(){
+  var items=state.history.slice(0,8).reverse().map(function(x){
+    return '🎉 '+x.who+' 抽中 '+x.num+'号 '+x.prize;
+  });
+  if(!items.length)items=['🎉 欢迎参加月全勤抽奖 · 100%中奖 · 输入姓名开始盲抓','🌟 全勤之星 · 20颗球 · 拧开揭晓编号与奖品'];
+  var seg='<span class="danmu-seg">'+items.map(function(t){return '<b>'+escHtml(t)+'</b>';}).join('<i>✦</i>')+'</span>';
+  $('danmuTrack').innerHTML=seg+seg+seg+seg;
+}
 function isActive(s){return !!s.enabled&&Number(s.stock)!==0;}
 function activeSlots(){return state.slots.filter(isActive);}
 function ensureActive(){
@@ -914,6 +955,7 @@ function grantPrize(isTest){
     state.history.unshift({t:new Date().toLocaleString('zh-CN',{hour12:false}),d:todayKey(),who:player||'未填写',num:numText(s),prize:winLabel,claimed:false});
     if(state.history.length>300)state.history.length=300;
     try{saveState();}catch(e){}
+    renderDanmu();
     try{confetti();}catch(e){}
     try{sfxReveal();}catch(e){}
   }
@@ -947,6 +989,8 @@ function clawClose(){
     updateUI();return;
   }
   winSlot=null;waitingTake=false;opened=false;clawBall=null;allowRepeat=false;setProgress(0);
+  /* 这位学员抽完：清空姓名输入与机台姓名标签，防止继续用同一人抽奖 */
+  $('playerName').value='';$('nameBox').classList.remove('has-val');hideNameList();updatePlayerTag();
   clawInitBalls();
   $('tip').textContent='点「抓一次」→ 爪子抓球掉进出球口 → 点「取出小球并拧开」揭晓编号与奖品！';
   updateUI();
@@ -1180,7 +1224,7 @@ function importBackup(){
         var o=JSON.parse(rd.result);
         if(!Array.isArray(o.slots)||o.slots.length!==10)throw new Error('格式不正确');
         sanitizeState(o);
-        saveState();renderAdminRows();renderPrizeGrid();renderOdds();clawInitBalls();updateUI();
+        saveState();renderAdminRows();renderPrizeGrid();renderOdds();clawInitBalls();updateUI();renderDanmu();
         toast('✅ 备份导入成功');
       }catch(e){toast('⚠️ 导入失败：备份文件格式不正确');}
     };
@@ -1239,13 +1283,13 @@ $('togglePrizes').onclick=function(){
 $('historyBtn').onclick=showHistory;
 $('historyX').onclick=$('histClose').onclick=function(){$('historyModal').classList.add('hidden');};
 $('historyModal').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden');});
-$('histClear').onclick=function(){if(confirm('确定清空全部中奖记录吗？')){state.history=[];saveState();showHistory();toast('🧹 记录已清空');}};
+$('histClear').onclick=function(){if(confirm('确定清空全部中奖记录吗？')){state.history=[];saveState();showHistory();renderDanmu();toast('🧹 记录已清空');}};
 $('histList').onclick=function(e){
   var d=e.target.closest('.hist-del,[data-d]');
   if(d){
     var di=Number(d.getAttribute('data-d')),dx=state.history[di];if(!dx)return;
     if(!confirm('确定删除「'+dx.who+' · '+dx.num+'号 '+dx.prize+'」这条中奖记录吗？'))return;
-    state.history.splice(di,1);saveState();showHistory();toast('🗑 已删除该条记录');return;
+    state.history.splice(di,1);saveState();showHistory();renderDanmu();toast('🗑 已删除该条记录');return;
   }
   var b=e.target.closest('.hist-act');if(!b)return;
   var i=Number(b.getAttribute('data-h')),x=state.history[i];if(!x)return;
@@ -1370,7 +1414,7 @@ function renderNameList(){
   $('nameList').classList.remove('hidden');
 }
 function hideNameList(){$('nameList').classList.add('hidden');nameIdx=-1;}
-function pickName(n){$('playerName').value=n;allowRepeat=false;$('nameBox').classList.add('has-val');hideNameList();}
+function pickName(n){$('playerName').value=n;allowRepeat=false;$('nameBox').classList.add('has-val');hideNameList();updatePlayerTag();}
 function moveNameSel(d){
   var items=$('nameList').querySelectorAll('.name-item[data-name]');if(!items.length)return;
   nameIdx=(nameIdx+d+items.length)%items.length;
@@ -1385,7 +1429,7 @@ $('playerName').addEventListener('compositionend',function(){
 $('playerName').addEventListener('input',function(){
   if(nameComposing)return;
   allowRepeat=false;
-  $('nameBox').classList.toggle('has-val',!!this.value);renderNameList();
+  $('nameBox').classList.toggle('has-val',!!this.value);renderNameList();updatePlayerTag();
 });
 $('playerName').addEventListener('focus',renderNameList);
 $('playerName').addEventListener('keydown',function(e){
@@ -1405,14 +1449,14 @@ $('nameList').addEventListener('touchstart',function(e){
   pickName(it.getAttribute('data-name'));
 },{passive:true});
 $('nameClear').onclick=function(){
-  $('playerName').value='';allowRepeat=false;$('nameBox').classList.remove('has-val');renderNameList();$('playerName').focus();
+  $('playerName').value='';allowRepeat=false;$('nameBox').classList.remove('has-val');renderNameList();updatePlayerTag();$('playerName').focus();
 };
 document.addEventListener('click',function(e){if(!e.target.closest('#nameBox'))hideNameList();});
 
 /* ===== 初始化 ===== */
 loadState();
 applySoundUI();
-renderPrizeGrid();renderOdds();clawInitBalls();updateUI();setProgress(0);fitLandscape();
+renderPrizeGrid();renderOdds();renderDanmu();updatePlayerTag();clawInitBalls();updateUI();setProgress(0);fitLandscape();
 /* 预热音频上下文（加载后空闲时创建，首次点击只做 resume），避免第一次抓球卡顿 */
 setTimeout(function(){try{audio();}catch(e){}},300);
 document.addEventListener('pointerdown',function(){try{audio();}catch(e){}},{passive:true});
